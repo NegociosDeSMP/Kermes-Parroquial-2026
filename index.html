@@ -1,0 +1,302 @@
+:🏆 Kermés FWC 2026 | España vs Argentina:index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Kermés FWC 26 | España vs Argentina</title>
+    <!-- Tailwind CSS para el diseño premium y adaptivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para las explosiones de gol -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Scripts Oficiales de Firebase Compatibles -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        wcDark: '#070A13',
+                        wcCard: '#0F1626',
+                        wcGreen: '#10B981',
+                        wcBlue: '#1D4ED8',
+                        wcRed: '#EF4444',
+                        wcGold: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* STREAMING_CHUNK: Configurando estilos y animaciones fluidas */
+        body {
+            background-color: #070A13;
+            background-image: radial-gradient(circle at top left, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+                              radial-gradient(circle at top right, rgba(29, 78, 216, 0.12) 0%, transparent 40%),
+                              radial-gradient(circle at bottom, rgba(239, 68, 68, 0.08) 0%, transparent 50%);
+        }
+        /* Rotación del balón de música */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 8s linear infinite;
+        }
+        /* Efecto de sacudida de pantalla en caso de gol real detectado */
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-3px, -2px) rotate(-1deg); }
+            30% { transform: translate(3px, 2px) rotate(1deg); }
+            50% { transform: translate(-3px, 1px) rotate(-1deg); }
+            70% { transform: translate(2px, 2px) rotate(0deg); }
+            90% { transform: translate(-1px, -1px) rotate(1deg); }
+        }
+        .shake-active {
+            animation: shake 0.5s ease-in-out infinite;
+        }
+        /* Transición de destello de gol */
+        .flash-overlay {
+            transition: opacity 0.15s ease-out;
+        }
+        /* Barras de desplazamiento estéticas */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F1626;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen font-sans antialiased flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Destello de Pantalla para Goles -->
+    <div id="goal-flash" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50 flash-overlay"></div>
+
+    <!-- Banner de Gol Gigante -->
+    <div id="goal-banner" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-md pointer-events-none opacity-0 scale-90 transition-all duration-300">
+        <h1 class="text-8xl mb-4">🏆</h1>
+        <h1 class="text-7xl md:text-9xl font-black italic tracking-wider text-yellow-400 drop-shadow-[0_5px_15px_rgba(245,158,11,0.5)]">¡¡¡GOOOOOL!!!</h1>
+        <p id="goal-banner-subtitle" class="text-xl md:text-2xl font-bold uppercase tracking-widest text-white mt-4">EL MARCADOR EN VIVO HA CAMBIADO</p>
+    </div>
+
+    <!-- STREAMING_CHUNK: Renderizando cabecera y cronómetro de bloqueo -->
+    <header class="py-5 px-4 border-b border-slate-800/60 bg-slate-950/85 backdrop-blur-md sticky top-0 z-40 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-emerald-500 via-blue-600 to-red-500 p-2.5 rounded-xl shadow-lg shadow-emerald-500/10 flex items-center justify-center">
+                    <img id="kermes-logo" src="logo.png" alt="🏆" class="w-8 h-8 object-contain" onerror="this.outerHTML='<svg class=\'w-7 h-7 text-white animate-pulse\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2.5\' d=\'M12 2a10 10 0 0110 10v2a10 10 0 01-10 10H8a10 10 0 01-10-10v-2A10 10 0 0112 2z\'></path><circle cx=\'12\' cy=\'12\' r=\'3\' stroke-width=\'2.5\'></circle></svg>'">
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-tight bg-gradient-to-r from-emerald-400 via-blue-400 to-red-400 bg-clip-text text-transparent">KERMÉS MUNDIALISTA 2026</h1>
+                    <p class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">Gran Final • España vs Argentina</p>
+                </div>
+            </div>
+
+            <!-- Temporizador de Cierre de Inscripción (19 de Julio, 2:00 PM) -->
+            <div class="flex flex-col items-center md:items-end gap-1 bg-slate-900/90 px-4 py-2 rounded-2xl border border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span id="countdown-status-indicator" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="countdown-label" class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">Inscripciones cierran en:</span>
+                </div>
+                <div id="countdown-timer" class="text-sm font-mono font-black text-amber-400 tracking-wider">
+                    Iniciando contador...
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- STREAMING_CHUNK: Creando el Marcador del Partido y Layout Central -->
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-8 flex-grow w-full">
+        
+        <!-- Tarjeta de la Gran Final (Consumo en vivo de API de resultados) -->
+        <div class="bg-wcCard/60 rounded-3xl p-6 md:p-8 border border-slate-800/80 backdrop-blur-sm relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-r from-red-500/5 via-transparent to-sky-500/5 pointer-events-none"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-6 relative z-10">
+                <!-- España -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-b from-red-600 to-yellow-500 p-1 shadow-lg shadow-red-600/20 flex items-center justify-center text-4xl select-none">
+                        🇪🇸
+                    </div>
+                    <h3 class="mt-3 text-xl font-black text-red-500 tracking-wide">ESPAÑA</h3>
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">La Furia Roja</span>
+                </div>
+
+                <!-- Marcador Oficial en Vivo -->
+                <div class="flex flex-col items-center justify-center text-center">
+                    <span class="bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black px-3.5 py-1 rounded-full text-[9px] tracking-widest uppercase mb-3 shadow-md flex items-center gap-1.5 font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-950 animate-ping"></span> Marcador en vivo
+                    </span>
+                    <div class="flex items-center gap-4">
+                        <span id="display-spain-score" class="text-5xl md:text-6xl font-black text-slate-100 transition-all duration-300">0</span>
+                        <span class="text-xl font-black text-slate-600">-</span>
+                        <span id="display-argentina-score" class="text-5xl md:text-6xl font-black text-slate-100 transition-all duration-300">0</span>
+                    </div>
+                    <span id="match-status" class="mt-3 text-[10px] font-bold text-slate-400 bg-slate-400/5 px-2.5 py-0.5 rounded-full">
+                        Conectando señal...
+                    </span>
+                </div>
+
+                <!-- Argentina -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-b from-sky-400 via-white to-sky-400 p-1 shadow-lg shadow-sky-400/20 flex items-center justify-center text-4xl select-none">
+                        🇦🇷
+                    </div>
+                    <h3 class="mt-3 text-xl font-black text-sky-400 tracking-wide">ARGENTINA</h3>
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">La Albiceleste</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner de Líderes del Prode -->
+        <div id="winner-announcement" class="hidden bg-gradient-to-r from-yellow-500/20 via-amber-500/10 to-yellow-500/20 border border-yellow-500/40 rounded-3xl p-5 text-center relative overflow-hidden animate-pulse">
+            <div class="absolute -right-10 -top-10 text-7xl opacity-10 select-none">🏆</div>
+            <span class="text-[10px] text-yellow-400 font-extrabold uppercase tracking-widest block mb-1">¡LÍDERES DE LA KERMÉS!</span>
+            <h2 id="winner-text" class="text-lg md:text-xl font-black text-slate-100">Calculando posiciones ganadoras...</h2>
+        </div>
+
+        <!-- GRID DE DOS SECCIONES -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Columna Izquierda: Registro & Predicción (5 Columnas) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Tarjeta del Formulario de Pronósticos -->
+                <div class="bg-wcCard border border-slate-800/80 rounded-3xl p-6 shadow-xl relative">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-bold text-white">Inscríbete y Pronostica</h2>
+                    </div>
+
+                    <!-- Formulario Activo -->
+                    <form id="prediction-form" class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tu Nombre y Apellido (Único)</label>
+                            <input type="text" id="username" required placeholder="Ej: Juan Pérez" 
+                                class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Teléfono o WhatsApp (Para reclamar premio)</label>
+                            <input type="tel" id="user-contact" required placeholder="Ej: +56912345678" 
+                                class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-sm">
+                        </div>
+
+                        <div class="border-t border-slate-800/60 pt-4">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Pronóstico del Marcador Final</label>
+                            
+                            <div class="flex items-center justify-center gap-5">
+                                <!-- España -->
+                                <div class="flex flex-col items-center">
+                                    <span class="text-xs font-bold text-red-400 mb-1">España 🇪🇸</span>
+                                    <input type="number" id="pred-spain" required min="0" max="15" value="0"
+                                        class="w-14 h-14 bg-slate-900 border-2 border-slate-700 rounded-xl text-center text-2xl font-black text-white focus:outline-none focus:border-red-500 transition">
+                                </div>
+
+                                <div class="text-xs font-bold text-slate-600 mt-4">vs</div>
+
+                                <!-- Argentina -->
+                                <div class="flex flex-col items-center">
+                                    <span class="text-xs font-bold text-sky-400 mb-1">Argentina 🇦🇷</span>
+                                    <input type="number" id="pred-argentina" required min="0" max="15" value="0"
+                                        class="w-14 h-14 bg-slate-900 border-2 border-slate-700 rounded-xl text-center text-2xl font-black text-white focus:outline-none focus:border-sky-400 transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" 
+                            class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black py-3 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 text-xs uppercase tracking-wider cursor-pointer font-extrabold">
+                            <span>Guardar mi Pronóstico</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- ESTADO: El usuario ya envió su respuesta en este navegador -->
+                    <div id="already-predicted" class="hidden text-center py-6 space-y-4">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-slate-100">¡Tu Pronóstico está guardado!</h3>
+                            <p class="text-xs text-slate-400 mt-1">Has registrado tu jugada. Solo se permite una predicción por persona en esta kermés.</p>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 max-w-xs mx-auto">
+                            <span class="text-[9px] text-slate-500 font-extrabold block uppercase tracking-wider mb-2">Tu Predicción</span>
+                            <div class="flex items-center justify-center gap-3">
+                                <span class="text-xs font-bold text-red-400">ESP 🇪🇸</span>
+                                <span id="my-spain-pred" class="text-xl font-black text-white bg-slate-950 px-2.5 py-0.5 rounded-lg">0</span>
+                                <span class="text-slate-600 font-bold">-</span>
+                                <span id="my-arg-pred" class="text-xl font-black text-white bg-slate-950 px-2.5 py-0.5 rounded-lg">0</span>
+                                <span class="text-xs font-bold text-sky-400">ARG 🇦🇷</span>
+                            </div>
+                            <span id="my-pred-name" class="text-[10px] text-emerald-400 font-bold block mt-3"></span>
+                        </div>
+                    </div>
+
+                    <!-- ESTADO: Inscripciones Cerradas -->
+                    <div id="submissions-closed" class="hidden text-center py-8 space-y-4">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-red-500/10 flex items-center justify-center text-red-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-slate-100">Inscripciones Cerradas</h3>
+                            <p class="text-xs text-slate-400 mt-1">El tiempo límite finalizó el 19 de Julio a las 2:00 PM. ¡Suerte a todos los participantes de la kermés!</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Reglas de Puntos -->
+                <div class="bg-wcCard/40 border border-slate-800/80 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-bold text-xs text-slate-200 flex items-center gap-1.5 font-bold">
+                        <span>🎯</span> Puntajes de la Kermés:
+                    </h4>
+                    <ul class="space-y-1.5 text-[11px] text-slate-400">
+                        <li class="flex items-start gap-1">
+                            <strong class="text-emerald-400">+3 Pts:</strong> Marcador exacto (Ej: Predijiste 2-1 y queda 2-1).
+                        </li>
+                        <li class="flex items-start gap-1">
+                            <strong class="text-sky-400">+1 Pt:</strong> Acertar al ganador o empate, pero no al marcador exacto.
+                        </li>
+                        <li class="flex items-start gap-1">
+                            <strong class="text-red-400">0 Pts:</strong> Sin aciertos.
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Columna Derecha: Tabla de Todos los Inscritos (7 Columnas) -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-wcCard border border-slate-800/80 rounded-3xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between gap-4 mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 
